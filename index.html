@@ -285,6 +285,9 @@ bunx --bun prisma migrate deploy</code></pre>
                 <div class="deploy-mesh__node" data-service="redis">
                   <span>🔴</span><strong>redis</strong><em>:6379</em>
                 </div>
+                <div class="deploy-mesh__node" data-service="llama">
+                  <span>🦙</span><strong>llama</strong><em>:11434</em>
+                </div>
                 <div class="deploy-mesh__node" data-service="otel">
                   <span>📡</span><strong>otel</strong><em>:4318</em>
                 </div>
@@ -314,7 +317,7 @@ bunx --bun prisma migrate deploy</code></pre>
           <div class="deploy-env-card deploy-env-card--highlight">
             <span class="deploy-env-card__badge deploy-env-card__badge--stack">Stack</span>
             <h4><code>docker/app/.env</code></h4>
-            <p><code>postgres:5432</code> · <code>kafka:9092</code> · <code>redis:6379</code></p>
+            <p><code>postgres:5432</code> · <code>kafka:9092</code> · <code>redis:6379</code> · <code>llama:11434</code></p>
           </div>
         </div>
       </section>
@@ -525,6 +528,15 @@ bunx --bun prisma migrate deploy</code></pre>
               for keys.
             </p>
           </article>
+          <article class="feature-card" data-feature-card="llama">
+            <span class="feature-card__tag">Optional</span>
+            <div class="feature-card__icon">🦙</div>
+            <h3>Llama (Ollama)</h3>
+            <p>
+              Local LLM via Ollama in Docker. Example
+              <code>POST /llama/chat</code> forwards messages and returns replies.
+            </p>
+          </article>
           <article class="feature-card" data-feature-card="websocket">
             <span class="feature-card__tag">Optional</span>
             <div class="feature-card__icon">⚡</div>
@@ -558,7 +570,7 @@ bunx --bun prisma migrate deploy</code></pre>
             <h3>Docker Compose</h3>
             <p>
               Every project ships with <code>docker-compose.yaml</code> and an app
-              image. Add Postgres, Kafka, Redis, OTEL, and Spotlight when you pick
+              image. Add Postgres, Kafka, Redis, Llama, OTEL, and Spotlight when you pick
               those features.
             </p>
           </article>
@@ -622,7 +634,7 @@ bunx --bun prisma migrate deploy</code></pre>
               <div class="scaffold-terminal__lead">
                 <span class="scaffold-terminal__diamond" aria-hidden="true">◆</span>
                 <span>Select optional features</span>
-                <span class="scaffold-terminal__count" data-feature-count>10/10</span>
+                <span class="scaffold-terminal__count" data-feature-count>11/11</span>
               </div>
               <ul class="scaffold-terminal__list"></ul>
               <div class="scaffold-terminal__presets">
@@ -674,6 +686,7 @@ bunx --bun prisma migrate deploy</code></pre>
             <li><span>jose</span> JWT signing</li>
             <li><span>kafkajs</span> Event streaming</li>
             <li><span>ioredis</span> Redis cache</li>
+            <li><span>Ollama</span> Local LLM (Llama)</li>
             <li><span>resend</span> Transactional email</li>
             <li><span>@elysiajs/opentelemetry</span> Distributed tracing</li>
             <li><span>@sentry/elysia</span> Error monitoring</li>

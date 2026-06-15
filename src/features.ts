@@ -5,6 +5,7 @@ export type FeatureId =
   | "sentry"
   | "kafka"
   | "redis"
+  | "llama"
   | "websocket"
   | "resend"
   | "cron"
@@ -46,6 +47,11 @@ export const OPTIONAL_FEATURES: FeatureDef[] = [
     id: "redis",
     label: "Redis",
     description: "Cache client and CRUD HTTP endpoints",
+  },
+  {
+    id: "llama",
+    label: "Llama (Ollama)",
+    description: "Local LLM via Ollama Docker service and chat endpoint",
   },
   {
     id: "websocket",
