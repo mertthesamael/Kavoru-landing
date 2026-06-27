@@ -748,6 +748,39 @@ section {
     opacity 0.15s ease;
 }
 
+.scaffold-terminal__section-label {
+  padding: 0.35rem 0.65rem 0.15rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  list-style: none;
+}
+
+.scaffold-row--mandatory {
+  cursor: default;
+  opacity: 0.92;
+}
+
+.scaffold-row--mandatory:hover {
+  background: transparent;
+}
+
+.scaffold-row__check--on {
+  border-color: rgba(110, 231, 199, 0.45);
+  background: rgba(110, 231, 199, 0.12);
+}
+
+.scaffold-row__check--on::after {
+  content: "✓";
+  display: block;
+  font-size: 0.65rem;
+  line-height: 1;
+  color: #6ee7c7;
+  text-align: center;
+}
+
 .scaffold-row:hover {
   background: rgba(255, 255, 255, 0.04);
 }

@@ -16,6 +16,19 @@ export type FeatureDef = {
   description: string;
 };
 
+export const MANDATORY_FEATURE_DEFS = [
+  {
+    id: "docker",
+    label: "Docker Compose",
+    description: "docker-compose.yaml + app image",
+  },
+  {
+    id: "cli",
+    label: "Project CLI",
+    description: "kavoru module command, bin, shims",
+  },
+] as const;
+
 export const OPTIONAL_FEATURES: FeatureDef[] = [
   {
     id: "auth",
@@ -86,9 +99,12 @@ export function enabledFeatureIds(selection: FeatureSelection): FeatureId[] {
 }
 
 export function formatFeatureSelection(selection: FeatureSelection): string {
+  const mandatory = MANDATORY_FEATURE_DEFS.map((f) => f.id).join(", ");
   const enabled = enabledFeatureIds(selection);
-  if (enabled.length === 0) return "core only";
-  return enabled.join(", ");
+  if (enabled.length === 0) {
+    return `${mandatory} · optional: none`;
+  }
+  return `${mandatory} · optional: ${enabled.join(", ")}`;
 }
 
 export function buildScaffoldFlags(selection: FeatureSelection): string {

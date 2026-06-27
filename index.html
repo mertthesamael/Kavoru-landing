@@ -299,8 +299,8 @@ bunx --bun prisma migrate deploy</code></pre>
           </div>
 
           <p class="deploy-showcase__caption">
-            Infra services join compose when you pick them during scaffold.
-            <strong>app</strong> is always included.
+            Docker Compose and the app service are always included. Infra services join
+            the stack when you pick them during scaffold.
           </p>
         </div>
 
@@ -460,11 +460,33 @@ bunx --bun prisma migrate deploy</code></pre>
           <h2 id="features-heading">Pick what you need</h2>
           <p>
             Optional integrations are toggled during <code>bunx kavoru@latest</code> setup.
-            Docker Compose is always included. Core pieces — health routes, OpenAPI,
-            response envelope, and tests — ship with every project.
+            <strong>Docker Compose</strong> and <strong>Project CLI</strong> are always
+            included. Core pieces — health routes, OpenAPI, response envelope, and tests —
+            ship with every project.
           </p>
         </div>
         <div class="feature-grid">
+          <article class="feature-card feature-card--core">
+            <span class="feature-card__tag feature-card__tag--core">Core</span>
+            <div class="feature-card__icon">🐳</div>
+            <h3>Docker Compose</h3>
+            <p>
+              Every project ships with <code>docker-compose.yaml</code> and an app
+              image. Add Postgres, Kafka, Redis, Llama, OTEL, and Spotlight when you pick
+              those optional features.
+            </p>
+          </article>
+          <article class="feature-card feature-card--core">
+            <span class="feature-card__tag feature-card__tag--core">Core</span>
+            <div class="feature-card__icon">⌨️</div>
+            <h3>Project CLI</h3>
+            <p>
+              Generate modules with
+              <code>bunx kavoru@latest module &lt;name&gt;</code> and Prisma repos with
+              <code>bunx kavoru@latest repository &lt;name&gt;</code> (postgres required).
+              Always included in every scaffold.
+            </p>
+          </article>
           <article class="feature-card" data-feature-card="auth">
             <span class="feature-card__tag">Optional</span>
             <div class="feature-card__icon">🔐</div>
@@ -566,27 +588,6 @@ bunx --bun prisma migrate deploy</code></pre>
           </article>
           <article class="feature-card feature-card--core">
             <span class="feature-card__tag feature-card__tag--core">Core</span>
-            <div class="feature-card__icon">🐳</div>
-            <h3>Docker Compose</h3>
-            <p>
-              Every project ships with <code>docker-compose.yaml</code> and an app
-              image. Add Postgres, Kafka, Redis, Llama, OTEL, and Spotlight when you pick
-              those features.
-            </p>
-          </article>
-          <article class="feature-card feature-card--core">
-            <span class="feature-card__tag feature-card__tag--core">Core</span>
-            <div class="feature-card__icon">⌨️</div>
-            <h3>Project CLI</h3>
-            <p>
-              Generate modules with
-              <code>bunx kavoru@latest module &lt;name&gt;</code> and Prisma repos with
-              <code>bunx kavoru@latest repository &lt;name&gt;</code> (postgres required).
-              Always included in every scaffold.
-            </p>
-          </article>
-          <article class="feature-card feature-card--core">
-            <span class="feature-card__tag feature-card__tag--core">Core</span>
             <div class="feature-card__icon">📦</div>
             <h3>Response Envelope</h3>
             <p>
@@ -635,7 +636,7 @@ bunx --bun prisma migrate deploy</code></pre>
               <div class="scaffold-terminal__lead">
                 <span class="scaffold-terminal__diamond" aria-hidden="true">◆</span>
                 <span>Select optional features</span>
-                <span class="scaffold-terminal__count" data-feature-count>10/10</span>
+                <span class="scaffold-terminal__count" data-feature-count>10/10 optional</span>
               </div>
               <ul class="scaffold-terminal__list"></ul>
               <div class="scaffold-terminal__presets">
@@ -663,7 +664,7 @@ bunx --bun prisma migrate deploy</code></pre>
             </div>
           </div>
           <p class="scaffold-terminal__note">
-            Always included: Docker Compose, health routes, OpenAPI at
+            Always included: Docker Compose, Project CLI, health routes, OpenAPI at
             <code>/help</code>, response envelope, Bun tests
           </p>
         </div>

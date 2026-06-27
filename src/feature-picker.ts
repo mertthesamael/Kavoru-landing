@@ -1,4 +1,5 @@
 import {
+  MANDATORY_FEATURE_DEFS,
   OPTIONAL_FEATURES,
   allFeaturesEnabled,
   buildNextSteps,
@@ -65,7 +66,7 @@ export function initFeaturePicker() {
 
   function render() {
     const enabled = OPTIONAL_FEATURES.filter((f) => selection[f.id]).length;
-    countEl.textContent = `${enabled}/${OPTIONAL_FEATURES.length}`;
+    countEl.textContent = `${enabled}/${OPTIONAL_FEATURES.length} optional`;
     rows.forEach((row, index) => syncRow(row, index));
     updateCommandLine();
     syncCards();
@@ -86,6 +87,30 @@ export function initFeaturePicker() {
 
   function buildRows() {
     list.replaceChildren();
+    rows.length = 0;
+
+    const mandatoryHeading = document.createElement("li");
+    mandatoryHeading.className = "scaffold-terminal__section-label";
+    mandatoryHeading.textContent = "Always included";
+    list.append(mandatoryHeading);
+
+    for (const feature of MANDATORY_FEATURE_DEFS) {
+      const row = document.createElement("div");
+      row.className = "scaffold-row scaffold-row--mandatory";
+      row.innerHTML = `
+        <span class="scaffold-row__check scaffold-row__check--on" aria-hidden="true"></span>
+        <span class="scaffold-row__content">
+          <span class="scaffold-row__label">${feature.label}</span>
+          <span class="scaffold-row__desc">${feature.description}</span>
+        </span>
+      `;
+      list.append(row);
+    }
+
+    const optionalHeading = document.createElement("li");
+    optionalHeading.className = "scaffold-terminal__section-label";
+    optionalHeading.textContent = "Optional";
+    list.append(optionalHeading);
 
     OPTIONAL_FEATURES.forEach((feature, index) => {
       const row = document.createElement("button");
