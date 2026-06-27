@@ -8,8 +8,7 @@ export type FeatureId =
   | "llama"
   | "websocket"
   | "resend"
-  | "cron"
-  | "cli";
+  | "cron";
 
 export type FeatureDef = {
   id: FeatureId;
@@ -67,11 +66,6 @@ export const OPTIONAL_FEATURES: FeatureDef[] = [
     id: "cron",
     label: "Cron Jobs",
     description: "Scheduled tasks via @elysiajs/cron",
-  },
-  {
-    id: "cli",
-    label: "Project CLI",
-    description: "bunx kavoru@latest module & repository scaffolds",
   },
 ];
 
