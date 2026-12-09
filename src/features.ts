@@ -78,7 +78,7 @@ export const OPTIONAL_FEATURES: FeatureDef[] = [
   {
     id: "cron",
     label: "Cron Jobs",
-    description: "Scheduled tasks via @elysiajs/cron",
+    description: "Scheduled tasks via @elysia/cron",
   },
 ];
 

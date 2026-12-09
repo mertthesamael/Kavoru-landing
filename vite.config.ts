@@ -15,7 +15,7 @@ function seoPlugin(siteUrl: string) {
 
       writeFileSync(
         resolve(outDir, "robots.txt"),
-        `User-agent: *\nAllow: /\n\nSitemap: ${normalized}/sitemap.xml\n`,
+        `User-agent: *\nAllow: /\n\n# Plain-text docs for LLMs: ${normalized}/llms.txt and ${normalized}/llms-full.txt\nSitemap: ${normalized}/sitemap.xml\n`,
       );
 
       writeFileSync(

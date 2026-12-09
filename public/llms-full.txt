@@ -1,0 +1,174 @@
+# Kavoru — full setup and usage guide
+
+> Kavoru is an open-source (MIT), production-ready backend starter for Bun and ElysiaJS with TypeScript. This file is the plain-text version of https://www.kavoru.com for AI assistants and readers who want everything on one page. Source: https://github.com/mertthesamael/Kavoru
+
+## What Kavoru is
+
+- A template for HTTP APIs on **Bun** (runtime and package manager) and **ElysiaJS** (web framework), written in TypeScript.
+- A scaffolding CLI, `bunx kavoru@latest`, that creates a new project with only the integrations you pick.
+- Always included ("core"): health routes, OpenAPI docs at `/help`, CORS, a consistent JSON response envelope, Docker Compose, and the project CLI (`kavoru module`, `kavoru repository`).
+- Optional integrations, each with config, Docker service (where relevant), example routes and tests:
+
+| Feature ID | What you get |
+| --- | --- |
+| `auth` | JWT authentication (`jose` + bearer), `POST /signin`, protected routes |
+| `postgres` | PostgreSQL + Prisma 7, Docker Postgres, schema sync on start |
+| `otel` | OpenTelemetry tracing with a Bun-compatible OTLP exporter |
+| `sentry` | Sentry error monitoring + local Spotlight UI |
+| `kafka` | Kafka producer/consumer and example endpoints |
+| `redis` | Redis client and CRUD endpoints |
+| `llama` | Local LLM via an Ollama Docker service and a chat endpoint |
+| `websocket` | Validated WebSocket connections with rooms |
+| `resend` | Transactional email via Resend (`sendEmail()`) |
+| `cron` | Scheduled jobs via `@elysia/cron` |
+
+## Requirements
+
+- Bun 1.1 or newer (https://bun.sh). Use Bun for everything — not npm, pnpm or yarn.
+- Docker with Compose (optional): needed for the containerized stack and for Postgres/Kafka/Redis/Ollama unless you run them yourself.
+- PostgreSQL only if you enable `postgres` (Docker Compose provides it).
+
+## Create a project
+
+Interactive (prompts for a name, then a checkbox list: arrow keys to move, Space to toggle, Enter to confirm):
+
+```bash
+bunx kavoru@latest my-api
+cd my-api
+bun run dev
+```
+
+Non-interactive flags (without flags and without a terminal, the full stack is created):
+
+```bash
+bunx kavoru@latest my-api --minimal                          # core only
+bunx kavoru@latest my-api --features auth,postgres,otel,sentry
+bunx kavoru@latest my-api --no-features kafka,resend         # everything except these
+bunx kavoru@latest .                                         # scaffold into the current directory
+```
+
+| Option | Meaning |
+| --- | --- |
+| `--features <list>` | Comma-separated feature IDs to include |
+| `--no-features <list>` | Comma-separated feature IDs to exclude (default: all on) |
+| `--minimal` | All optional features off |
+| `-f, --force` | Scaffold into a non-empty directory |
+| `--no-install` | Skip `bun install` |
+| `--repo owner/name`, `--branch name` | Use a fork or branch of the template |
+
+If `bunx` keeps running an old CLI version, clear Bun's cache and rerun with `@latest`:
+macOS/Linux `rm -rf "${TMPDIR:-/tmp}"/bunx-*-kavoru*` · Windows PowerShell `Remove-Item -Recurse -Force "$env:TEMP\bunx-*-kavoru*"`.
+
+Alternative without the CLI (full template):
+
+```bash
+git clone https://github.com/mertthesamael/Kavoru.git my-api
+cd my-api
+bun install
+cp .env.example .env
+bun run dev
+```
+
+## Run it
+
+| Command | What it does |
+| --- | --- |
+| `bun run dev` | Generate the Prisma client and start with hot reload |
+| `docker compose up --build` | Full stack: app + selected Postgres, Redis, Kafka, Ollama, OTEL viewer, Spotlight |
+| `docker compose up -d postgres` | Only the database, for running the app on the host |
+| `bun test` | Run the test suite (no infrastructure needed; integrations are off in tests) |
+| `bun run typecheck` | TypeScript check |
+| `bun run routes:list` | Print every registered route |
+| `bun run build` | Compile a standalone binary (`build:docker` for linux-x64) |
+| `bun run otel:view` / `bun run sentry:spotlight` | Local trace viewer on :4318 / Sentry UI on :8969 |
+
+The API listens on http://localhost:3131 by default. Open http://localhost:3131/help for the OpenAPI UI (JSON at `/help/json`). Check it is up with `curl http://localhost:3131/healthz`.
+
+## Configuration
+
+Copy `.env.example` to `.env` for host development. Inside Docker, `docker/app/.env` points the app at the compose services. Every value is validated at startup in `src/config/env.ts`; integrations turn on when their URL is configured and can be forced off with `<NAME>_ENABLED=false`.
+
+| Variable | Purpose |
+| --- | --- |
+| `NODE_ENV` | `development` (default), `test` or `production` |
+| `PORT` | HTTP port, default `3131` |
+| `JWT_SECRET` | Signing secret for JWTs — always set a strong value in production |
+| `DATABASE_URL` | PostgreSQL connection string (Prisma) |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_SERVICE_NAME` | Trace export endpoint and service name |
+| `SENTRY_DSN`, `SENTRY_TRACES_SAMPLE_RATE`, `SENTRY_SPOTLIGHT` | Sentry and local Spotlight |
+| `KAFKA_ENABLED`, `KAFKA_BROKERS`, `KAFKA_CLIENT_ID`, `KAFKA_GROUP_ID`, `KAFKA_TOPIC` | Kafka |
+| `REDIS_ENABLED`, `REDIS_URL`, `REDIS_USERNAME`, `REDIS_PASSWORD` | Redis |
+| `RESEND_ENABLED`, `RESEND_API_KEY`, `RESEND_FROM` | Resend email |
+| `LLAMA_ENABLED`, `LLAMA_URL`, `LLAMA_MODEL` | Ollama (default model `llama3.2`) |
+
+Read configuration through `config` from `src/config` — never `process.env` directly.
+
+## Project layout
+
+```
+src/
+├── index.ts              # entry: start/stop infrastructure, graceful shutdown
+├── server/index.ts       # HttpServer: register modules, then schedules
+├── config/               # env loading and validation
+├── modules/<feature>/    # routes.ts (controller), service.ts (logic), types.ts
+├── modules/routes.registry.ts   # generated from modules/*/routes.ts — do not edit
+├── middleware/           # auth, response envelope
+├── models/schemas/       # Elysia `t` schemas: validation + TypeScript types
+├── models/errors/        # AppError and HTTP error helpers
+├── infra/                # auth, prisma, kafka, redis, resend, llama, telemetry, sentry
+├── schedules/            # cron jobs
+└── common/logger.ts      # the logger (no console.log in src/)
+__tests__/                # bun:test suites
+docker/<service>/         # one folder per compose service (Dockerfile + .env)
+```
+
+## Adding features to your API
+
+```bash
+kavoru module users        # CRUD module in src/modules/users + schema in src/models/schemas
+kavoru repository user     # Prisma model + repository (needs postgres)
+```
+
+On Windows use `.\kavoru.cmd`. Conventions:
+
+- Controllers (`routes.ts`) stay thin: one Elysia instance with `name`, `prefix` and OpenAPI `tags`; handlers destructure context, call a service, return plain data.
+- Services are classes with static methods and no Elysia `Context`. Throw `status(code, message)` for intentional HTTP errors.
+- Validation and types come from `t.*` schemas in `src/models/schemas/` (`typeof schema.static`).
+- Protected routes `.use(authMiddleware)` and read `{ user }`.
+
+Every response uses the same envelope, added by middleware:
+
+```json
+{ "status": 200, "success": true, "data": {}, "timestamp": "ISO-8601", "path": "/route" }
+{ "status": 404, "success": false, "error": { "code": "404", "message": "Not Found" }, "timestamp": "ISO-8601", "path": "/x" }
+```
+
+## Built-in endpoints (full template)
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/healthz` | Liveness |
+| POST | `/signin` | Returns a JWT (`auth`) |
+| GET | `/protected` | Requires `Authorization: Bearer <token>` (`auth`) |
+| GET, POST | `/kafka/status`, `/kafka/publish` | Kafka example (`kafka`) |
+| GET, POST, PUT, DELETE | `/redis`, `/redis/:key` | Redis CRUD (`redis`) |
+| GET, POST | `/llama/status`, `/llama/chat` | Ollama chat (`llama`) |
+| GET, WS | `/realtime/stats`, `/realtime/ws` | WebSockets (`websocket`) |
+| GET | `/help` | OpenAPI UI |
+
+## Deploying
+
+- Any Docker host: `docker compose up -d --build`. The app image compiles a single binary and runs `prisma db push` on start.
+- GitHub Actions → VM: the template ships `.github/workflows/deploy.yml`. On push to `master` it runs tests, builds and pushes the image to GHCR (tagged by commit SHA), then deploys over SSH with a `/healthz` check and automatic rollback.
+- Production env: each service keeps defaults in `docker/<service>/.env`; secrets and variables with the same name on the GitHub `prod` environment (for example `JWT_SECRET`, `DATABASE_URL`, `POSTGRES_PASSWORD`) override them at deploy time. Setup: https://github.com/mertthesamael/Kavoru/blob/master/docs/agents/deploy.md
+
+## Working on a Kavoru project with an AI coding agent
+
+The repository includes `AGENTS.md` (rules for any coding agent) and topic guides in `docs/agents/`. Claude Code users also get path rules, skills (`/new-module`, `/add-integration`, `/add-env-var`, `/add-cron-job`, `/prisma-model`, `/verify`) and hooks under `.claude/`.
+
+## Links
+
+- Website: https://www.kavoru.com
+- Repository: https://github.com/mertthesamael/Kavoru
+- CLI: https://www.npmjs.com/package/kavoru
+- License: MIT

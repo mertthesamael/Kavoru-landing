@@ -43,8 +43,19 @@ Included in every build:
 
 - Meta description, keywords, robots, canonical
 - Open Graph + Twitter Card (`summary_large_image`)
-- JSON-LD `SoftwareApplication` schema
+- JSON-LD `SoftwareApplication` and `HowTo` (setup steps) schemas
 - Auto-generated `robots.txt` + `sitemap.xml`
+
+## LLM-friendly docs
+
+When someone gives the site to an AI assistant, it can read plain-text versions instead of parsing the page:
+
+| File | Purpose |
+| --- | --- |
+| `public/llms.txt` | Short summary, quick start and links, following the [llms.txt](https://llmstxt.org) convention |
+| `public/llms-full.txt` | Complete setup and usage guide in one Markdown file |
+
+The page links both from `<head>` (`rel="alternate"`), from the footer and from `robots.txt`. Keep them in step with the Kavoru README and the `kavoru` CLI when commands, feature IDs or env vars change.
 
 Update `SITE_URL` in `.env` to match your deployed domain (default: `https://www.kavoru.com`).
 

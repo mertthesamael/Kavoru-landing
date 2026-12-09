@@ -1,0 +1,30 @@
+# Kavoru
+
+> Kavoru is an open-source (MIT), production-ready backend starter for Bun and ElysiaJS with TypeScript. One command scaffolds an API with optional JWT auth, PostgreSQL + Prisma, OpenAPI docs, OpenTelemetry, Sentry, Kafka, Redis, WebSockets, Resend email, cron jobs, a local LLM via Ollama, and Docker Compose.
+
+Quick start (requires Bun 1.1+; Docker optional):
+
+```bash
+bunx kavoru@latest my-api        # interactive: pick features with Space, confirm with Enter
+cd my-api
+bun run dev                      # API on http://localhost:3131, OpenAPI UI at /help
+# or the full stack in containers:
+docker compose up --build
+```
+
+Non-interactive: `bunx kavoru@latest my-api --features auth,postgres,otel` · `--minimal` · `--no-features kafka,resend`. Feature IDs: auth, postgres, otel, sentry, kafka, redis, llama, websocket, resend, cron. Docker Compose and the project CLI are always included.
+
+## Docs
+
+- [Full setup and usage guide](/llms-full.txt): everything below in one plain-text file — install, features, configuration, project layout, adding modules, endpoints, testing, Docker and deployment
+- [GitHub repository](https://github.com/mertthesamael/Kavoru): the template itself; "Use this template" also works
+- [README](https://raw.githubusercontent.com/mertthesamael/Kavoru/master/README.md): human setup guide
+- [Scaffolding CLI on npm](https://www.npmjs.com/package/kavoru): `bunx kavoru@latest` flags and options
+- [AGENTS.md](https://raw.githubusercontent.com/mertthesamael/Kavoru/master/AGENTS.md): conventions and rules for AI coding agents working in a Kavoru project
+- [Deploy guide](https://raw.githubusercontent.com/mertthesamael/Kavoru/master/docs/agents/deploy.md): GitHub Actions → VM deployment with per-service env overrides
+
+## Optional
+
+- [ElysiaJS documentation](https://elysiajs.com): the HTTP framework Kavoru is built on
+- [Bun documentation](https://bun.sh/docs): runtime and package manager
+- [Prisma documentation](https://www.prisma.io/docs): ORM used for PostgreSQL

@@ -58,6 +58,10 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.svg" />
     <link rel="manifest" href="/site.webmanifest" />
 
+    <!-- Plain-text versions for AI assistants (llmstxt.org) -->
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="Kavoru summary for LLMs" />
+    <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="Kavoru full setup guide for LLMs" />
+
     <!-- Structured data -->
     <script type="application/ld+json">
       {
@@ -71,7 +75,26 @@
         "url": "__SITE_URL__/",
         "image": "__SITE_URL__/og.png",
         "downloadUrl": "https://github.com/mertthesamael/Kavoru",
-        "softwareHelp": "https://github.com/mertthesamael/Kavoru#readme",
+        "installUrl": "https://www.npmjs.com/package/kavoru",
+        "softwareHelp": "__SITE_URL__/llms-full.txt",
+        "softwareRequirements": "Bun 1.1 or newer; Docker optional",
+        "programmingLanguage": "TypeScript",
+        "license": "https://opensource.org/licenses/MIT",
+        "sameAs": [
+          "https://github.com/mertthesamael/Kavoru",
+          "https://www.npmjs.com/package/kavoru"
+        ],
+        "featureList": [
+          "One-command scaffold: bunx kavoru@latest my-api",
+          "ElysiaJS on Bun with TypeScript",
+          "OpenAPI docs at /help and a JSON response envelope",
+          "JWT authentication",
+          "PostgreSQL with Prisma 7",
+          "OpenTelemetry tracing and Sentry with Spotlight",
+          "Kafka, Redis, WebSockets, Resend email, cron jobs",
+          "Local LLM via Ollama",
+          "Docker Compose and a GitHub Actions VM deploy workflow"
+        ],
         "author": {
           "@type": "Person",
           "name": "mertthesamael",
@@ -82,6 +105,40 @@
           "price": "0",
           "priceCurrency": "USD"
         }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": "Set up a Kavoru backend",
+        "description": "Create and run a production-ready Bun + ElysiaJS API with Kavoru.",
+        "tool": [
+          { "@type": "HowToTool", "name": "Bun 1.1+" },
+          { "@type": "HowToTool", "name": "Docker (optional)" }
+        ],
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "Scaffold the project",
+            "text": "Run `bunx kavoru@latest my-api` and pick features (auth, postgres, otel, sentry, kafka, redis, llama, websocket, resend, cron), or pass --features, --no-features or --minimal."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Start the API",
+            "text": "Run `cd my-api && bun run dev` for hot reload, or `docker compose up --build` for the full stack. The API listens on http://localhost:3131 with OpenAPI docs at /help."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add your own modules",
+            "text": "Run `kavoru module <name>` for a CRUD module and `kavoru repository <name>` for a Prisma model and repository."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Deploy",
+            "text": "Push to master to run the included GitHub Actions workflow: tests, a GHCR image, and an SSH deploy to a VM with a health check and rollback."
+          }
+        ]
       }
     </script>
 
@@ -757,6 +814,10 @@ docker compose up -d otel spotlight</code></pre>
         <p>
           by <a href="https://merto.dev" target="_blank" rel="noreferrer">merto.dev</a> · powered by
           Elysia &amp; Bun · MIT License
+        </p>
+        <p class="footer__llm">
+          Using an AI assistant? Give it <a href="/llms.txt">/llms.txt</a> or the full
+          <a href="/llms-full.txt">plain-text setup guide</a>.
         </p>
         <div class="footer__links">
           <a href="https://elysiajs.com" target="_blank" rel="noreferrer">Elysia</a>
