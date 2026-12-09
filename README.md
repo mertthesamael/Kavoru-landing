@@ -2,7 +2,7 @@
 
 Marketing site for **[Kavoru](https://github.com/mertthesamael/Kavoru)** — the Elysia.js starter for humans (GitHub template repository).
 
-Layout inspired by the [ElysiaJS](https://elysiajs.com) website. Visual identity uses **coral → rose → periwinkle** on warm charcoal.
+Dark, Geist-based design on a near-black canvas, with the **coral → rose → periwinkle** brand gradient from the logo used for accents.
 
 ## Run locally
 

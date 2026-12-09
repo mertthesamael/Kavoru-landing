@@ -132,29 +132,111 @@ function initDeployMesh() {
 
 initDeployMesh();
 
-const observer = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      }
-    });
-  },
-  { threshold: 0.1, rootMargin: "0px 0px -40px 0px" },
-);
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-document
-  .querySelectorAll(
-    ".feature-card, .stack__inner, .quickstart__card, .scaffold-terminal, .deploy-showcase, .deploy-step, .deploy-env-card, .hero__command",
-  )
-  .forEach((el) => {
-    (el as HTMLElement).style.opacity = "0";
-    (el as HTMLElement).style.transform = "translateY(16px)";
-    (el as HTMLElement).style.transition = "opacity 0.5s ease, transform 0.5s ease";
+/* Scroll reveal: elements fade up as they enter; siblings in a grid stagger. */
+function initReveal() {
+  if (prefersReducedMotion || !("IntersectionObserver" in window)) return;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+  );
+
+  const targets = document.querySelectorAll<HTMLElement>(
+    ".section-head, .code-window, .code-highlight, .feature-card, .scaffold-terminal, .deploy-step, .deploy-showcase__main, .deploy-mesh, .deploy-env-card, .arch-node, .stack-list, .terminal-panel, .cta__card",
+  );
+
+  targets.forEach((el) => {
+    const siblings = el.parentElement ? Array.from(el.parentElement.children) : [];
+    const index = siblings.indexOf(el);
+    el.style.setProperty("--delay", `${Math.min(index, 8) * 50}ms`);
+    el.classList.add("reveal");
     observer.observe(el);
   });
+}
 
-const style = document.createElement("style");
-style.textContent = ".is-visible { opacity: 1 !important; transform: translateY(0) !important; }";
-document.head.appendChild(style);
+/* Cursor spotlight: feeds pointer position to .spot cards as CSS variables. */
+function initSpotlight() {
+  if (window.matchMedia("(hover: none)").matches) return;
+
+  document.querySelectorAll<HTMLElement>(".spot").forEach((card) => {
+    card.addEventListener("pointermove", (event) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${event.clientY - rect.top}px`);
+    });
+  });
+}
+
+/*
+ * Hero console: replays the static transcript in index.html. Command lines
+ * (those starting with the "$" prompt) are typed; output lines appear whole.
+ * Without JS, or with reduced motion, the full transcript is shown as written.
+ */
+function initHeroConsole() {
+  const code = document.querySelector<HTMLElement>("[data-hero-console] code");
+  if (!code || prefersReducedMotion) return;
+
+  const PROMPT = '<span class="c-prompt">$</span> ';
+  const lines = code.innerHTML.split("\n");
+  const caret = '<span class="c-caret"></span>';
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const escape = (text: string) =>
+    text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  const decode = (html: string) => {
+    const el = document.createElement("textarea");
+    el.innerHTML = html;
+    return el.value;
+  };
+
+  let running = false;
+
+  async function play() {
+    if (running) return;
+    running = true;
+    let done = "";
+    code.innerHTML = caret;
+    await sleep(500);
+
+    for (const line of lines) {
+      if (line.startsWith(PROMPT)) {
+        const command = decode(line.slice(PROMPT.length));
+        for (let i = 1; i <= command.length; i++) {
+          code.innerHTML = `${done}${PROMPT}${escape(command.slice(0, i))}${caret}`;
+          await sleep(28 + Math.random() * 40);
+        }
+        await sleep(380);
+      } else {
+        await sleep(line.trim() === "" ? 120 : 90);
+      }
+      done += `${line}\n`;
+      code.innerHTML = `${done}${caret}`;
+    }
+    running = false;
+  }
+
+  const visual = document.querySelector(".hero__visual");
+  if (visual && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        void play();
+      }
+    });
+    observer.observe(visual);
+  } else {
+    void play();
+  }
+}
+
+initReveal();
+initSpotlight();
+initHeroConsole();
