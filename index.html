@@ -93,6 +93,7 @@
           "OpenTelemetry tracing and Sentry with Spotlight",
           "Kafka, Redis, WebSockets, Resend email, cron jobs",
           "Local LLM via Ollama",
+          "Caddy reverse proxy with automatic HTTPS and on-demand TLS",
           "Docker Compose and a GitHub Actions VM deploy workflow"
         ],
         "author": {
@@ -121,7 +122,7 @@
           {
             "@type": "HowToStep",
             "name": "Scaffold the project",
-            "text": "Run `bunx kavoru@latest my-api` and pick features (auth, postgres, otel, sentry, kafka, redis, llama, websocket, resend, cron), or pass --features, --no-features or --minimal."
+            "text": "Run `bunx kavoru@latest my-api` and pick features (auth, postgres, otel, sentry, kafka, redis, llama, caddy, websocket, resend, cron), or pass --features, --no-features or --minimal."
           },
           {
             "@type": "HowToStep",
@@ -177,6 +178,7 @@
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
       <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z" /></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5" /></symbol>
     </svg>
 
     <div class="backdrop" aria-hidden="true">
@@ -255,7 +257,7 @@
               <span class="console__title">~/projects — zsh</span>
             </div>
             <pre class="console__screen" data-hero-console><code><span class="c-prompt">$</span> bunx kavoru@latest my-api
-<span class="c-accent">◆</span> Select optional features <span class="c-dim">10/10</span>
+<span class="c-accent">◆</span> Select optional features <span class="c-dim">11/11</span>
 <span class="c-ok">✔</span> Project ready in <span class="c-file">./my-api</span>
 
 <span class="c-prompt">$</span> cd my-api &amp;&amp; docker compose up -d
@@ -284,12 +286,12 @@
           <ul class="marquee__track">
             <li>Bun</li><li>Elysia</li><li>TypeScript</li><li>Prisma 7</li><li>PostgreSQL</li>
             <li>OpenTelemetry</li><li>Sentry</li><li>Kafka</li><li>Redis</li><li>Ollama</li>
-            <li>Resend</li><li>Docker</li>
+            <li>Resend</li><li>Docker</li><li>Caddy</li>
           </ul>
           <ul class="marquee__track" aria-hidden="true">
             <li>Bun</li><li>Elysia</li><li>TypeScript</li><li>Prisma 7</li><li>PostgreSQL</li>
             <li>OpenTelemetry</li><li>Sentry</li><li>Kafka</li><li>Redis</li><li>Ollama</li>
-            <li>Resend</li><li>Docker</li>
+            <li>Resend</li><li>Docker</li><li>Caddy</li>
           </ul>
         </div>
       </section>
@@ -399,7 +401,7 @@
             <h3>Docker Compose</h3>
             <p>
               Every project ships with <code>docker-compose.yaml</code> and an app image. Postgres,
-              Kafka, Redis, Llama, OTEL and Spotlight join when you pick them.
+              Kafka, Redis, Llama, OTEL, Spotlight and Caddy join when you pick them.
             </p>
             <div class="feature-card__art feature-card__art--services" aria-hidden="true">
               <span>app</span><span>postgres</span><span>redis</span><span>kafka</span><span>otel</span>
@@ -482,6 +484,12 @@
             <h3>Llama (Ollama)</h3>
             <p>Local LLM in Docker with a <code>POST /llama/chat</code> example.</p>
           </article>
+          <article class="feature-card spot" data-feature-card="caddy">
+            <span class="feature-card__toggle" aria-hidden="true"><svg class="icon"><use href="#i-check" /></svg></span>
+            <div class="feature-card__icon"><svg class="icon"><use href="#i-lock" /></svg></div>
+            <h3>Caddy</h3>
+            <p>Automatic HTTPS in front of the app, plus on-demand certificates for domains you approve.</p>
+          </article>
           <article class="feature-card spot" data-feature-card="websocket">
             <span class="feature-card__toggle" aria-hidden="true"><svg class="icon"><use href="#i-check" /></svg></span>
             <div class="feature-card__icon"><svg class="icon"><use href="#i-bolt" /></svg></div>
@@ -525,7 +533,7 @@
               <div class="scaffold-terminal__lead">
                 <span class="scaffold-terminal__diamond" aria-hidden="true">◆</span>
                 <span>Select optional features</span>
-                <span class="scaffold-terminal__count" data-feature-count>10/10 optional</span>
+                <span class="scaffold-terminal__count" data-feature-count>11/11 optional</span>
               </div>
               <ul class="scaffold-terminal__list"></ul>
               <div class="scaffold-terminal__presets">
@@ -621,6 +629,7 @@ bunx --bun prisma migrate deploy</code></pre>
               <div class="deploy-mesh__node" data-service="llama"><i style="--c: #ffb38a"></i><strong>llama</strong><em>:11434</em></div>
               <div class="deploy-mesh__node" data-service="otel"><i style="--c: #6ee7c7"></i><strong>otel</strong><em>:4318</em></div>
               <div class="deploy-mesh__node" data-service="spotlight"><i style="--c: #e879a9"></i><strong>spotlight</strong><em>:8969</em></div>
+              <div class="deploy-mesh__node" data-service="caddy"><i style="--c: #7dd3fc"></i><strong>caddy</strong><em>:443</em></div>
             </div>
             <p class="deploy-mesh__caption">Compose and the app are always included. Infra joins when you pick it.</p>
           </div>
@@ -678,6 +687,7 @@ bunx --bun prisma migrate deploy</code></pre>
             <li><span>@elysiajs/opentelemetry</span>Distributed tracing</li>
             <li><span>@sentry/elysia</span>Error monitoring</li>
             <li><span>@elysia/cron</span>Background jobs</li>
+            <li><span>Caddy</span>Reverse proxy &amp; automatic HTTPS</li>
             <li><span>Docker Compose</span>Dev &amp; prod orchestration</li>
           </ul>
         </div>

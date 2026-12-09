@@ -12,7 +12,7 @@ bun run dev                      # API on http://localhost:3131, OpenAPI UI at /
 docker compose up --build
 ```
 
-Non-interactive: `bunx kavoru@latest my-api --features auth,postgres,otel` · `--minimal` · `--no-features kafka,resend`. Feature IDs: auth, postgres, otel, sentry, kafka, redis, llama, websocket, resend, cron. Docker Compose and the project CLI are always included.
+Non-interactive: `bunx kavoru@latest my-api --features auth,postgres,otel` · `--minimal` · `--no-features kafka,resend`. Feature IDs: auth, postgres, otel, sentry, kafka, redis, llama, caddy, websocket, resend, cron. Docker Compose and the project CLI are always included.
 
 ## Docs
 

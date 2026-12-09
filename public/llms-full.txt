@@ -18,6 +18,7 @@
 | `kafka` | Kafka producer/consumer and example endpoints |
 | `redis` | Redis client and CRUD endpoints |
 | `llama` | Local LLM via an Ollama Docker service and a chat endpoint |
+| `caddy` | Caddy reverse proxy: automatic HTTPS for `DOMAIN`, on-demand certificates for hostnames the app approves |
 | `websocket` | Validated WebSocket connections with rooms |
 | `resend` | Transactional email via Resend (`sendEmail()`) |
 | `cron` | Scheduled jobs via `@elysia/cron` |
@@ -74,7 +75,7 @@ bun run dev
 | Command | What it does |
 | --- | --- |
 | `bun run dev` | Generate the Prisma client and start with hot reload |
-| `docker compose up --build` | Full stack: app + selected Postgres, Redis, Kafka, Ollama, OTEL viewer, Spotlight |
+| `docker compose up --build` | Full stack: app + selected Postgres, Redis, Kafka, Ollama, OTEL viewer, Spotlight, Caddy |
 | `docker compose up -d postgres` | Only the database, for running the app on the host |
 | `bun test` | Run the test suite (no infrastructure needed; integrations are off in tests) |
 | `bun run typecheck` | TypeScript check |
@@ -100,6 +101,7 @@ Copy `.env.example` to `.env` for host development. Inside Docker, `docker/app/.
 | `REDIS_ENABLED`, `REDIS_URL`, `REDIS_USERNAME`, `REDIS_PASSWORD` | Redis |
 | `RESEND_ENABLED`, `RESEND_API_KEY`, `RESEND_FROM` | Resend email |
 | `LLAMA_ENABLED`, `LLAMA_URL`, `LLAMA_MODEL` | Ollama (default model `llama3.2`) |
+| `CADDY_ALLOWED_DOMAINS` | Extra hostnames Caddy may get certificates for (`example.com,*.example.com`); unset refuses all |
 
 Read configuration through `config` from `src/config` — never `process.env` directly.
 
@@ -153,6 +155,7 @@ Every response uses the same envelope, added by middleware:
 | GET, POST | `/kafka/status`, `/kafka/publish` | Kafka example (`kafka`) |
 | GET, POST, PUT, DELETE | `/redis`, `/redis/:key` | Redis CRUD (`redis`) |
 | GET, POST | `/llama/status`, `/llama/chat` | Ollama chat (`llama`) |
+| GET | `/healthz/caddy/ask?domain=` | On-demand TLS check for Caddy: 200 allows, 403 refuses (`caddy`) |
 | GET, WS | `/realtime/stats`, `/realtime/ws` | WebSockets (`websocket`) |
 | GET | `/help` | OpenAPI UI |
 
@@ -160,7 +163,8 @@ Every response uses the same envelope, added by middleware:
 
 - Any Docker host: `docker compose up -d --build`. The app image compiles a single binary and runs `prisma db push` on start.
 - GitHub Actions → VM: the template ships `.github/workflows/deploy.yml`. On push to `master` it runs tests, builds and pushes the image to GHCR (tagged by commit SHA), then deploys over SSH with a `/healthz` check and automatic rollback.
-- Production env: each service keeps defaults in `docker/<service>/.env`; secrets and variables with the same name on the GitHub `prod` environment (for example `JWT_SECRET`, `DATABASE_URL`, `POSTGRES_PASSWORD`) override them at deploy time. Setup: https://github.com/mertthesamael/Kavoru/blob/master/docs/agents/deploy.md
+- Production env: each service keeps defaults in `docker/<service>/.env`; secrets and variables with the same name on the GitHub `prod` environment (for example `JWT_SECRET`, `DATABASE_URL`, `POSTGRES_PASSWORD`) override them at deploy time.
+- HTTPS (`caddy` feature): set the `DOMAIN` variable and point its DNS at the VM; open ports 80 and 443. The deploy starts and reloads Caddy after the new app passes `/healthz`. Setup: https://github.com/mertthesamael/Kavoru/blob/master/docs/agents/deploy.md
 
 ## Working on a Kavoru project with an AI coding agent
 
